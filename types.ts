@@ -8,6 +8,7 @@ export interface QRConfig {
   includeMargin: boolean;
 }
 
+// Added Suggestion interface to fix module export error
 export interface Suggestion {
   title: string;
   content: string;

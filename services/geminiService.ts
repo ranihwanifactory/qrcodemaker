@@ -2,7 +2,8 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { Suggestion } from "../types";
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY || '' });
+// Always use named parameter for apiKey and assume process.env.API_KEY is available
+const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 
 export const getSmartSuggestions = async (input: string): Promise<Suggestion[]> => {
   if (!input || input.trim().length < 2) return [];
@@ -30,7 +31,9 @@ export const getSmartSuggestions = async (input: string): Promise<Suggestion[]> 
       }
     });
 
-    return JSON.parse(response.text || "[]");
+    // Access the .text property directly from the GenerateContentResponse object
+    const jsonStr = response.text?.trim() || "[]";
+    return JSON.parse(jsonStr);
   } catch (error) {
     console.error("Gemini Suggestion Error:", error);
     return [];

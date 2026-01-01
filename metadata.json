@@ -1,5 +1,6 @@
+
 {
-  "name": "AI 스마트 QR 생성기",
-  "description": "텍스트와 URL을 아름다운 QR 코드로 변환하고, Gemini AI를 통해 스마트한 문구 추천과 최적화를 제공하는 프리미엄 QR 생성 도구입니다.",
+  "name": "프리미엄 QR 생성기",
+  "description": "텍스트와 URL을 빠르고 아름다운 QR 코드로 변환해주는 고성능 로컬 도구입니다.",
   "requestFramePermissions": []
 }

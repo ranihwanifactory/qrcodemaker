@@ -1,197 +1,137 @@
 
-import React, { useState, useEffect, useCallback } from 'react';
-import { QRConfig, Suggestion } from './types';
+import React, { useState } from 'react';
+import { QRConfig } from './types';
 import QRPreview from './components/QRPreview';
-import { getSmartSuggestions } from './services/geminiService';
 
 const App: React.FC = () => {
   const [config, setConfig] = useState<QRConfig>({
-    value: '',
-    size: 256,
+    value: 'https://github.com',
+    size: 280,
     fgColor: '#000000',
     bgColor: '#ffffff',
     level: 'M',
     includeMargin: true,
   });
 
-  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
-  const [loadingSuggestions, setLoadingSuggestions] = useState(false);
-  const [activeTab, setActiveTab] = useState<'design' | 'smart'>('design');
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setConfig(prev => ({ ...prev, value: e.target.value }));
   };
 
-  const requestSuggestions = async () => {
-    if (!config.value) return;
-    setLoadingSuggestions(true);
-    const result = await getSmartSuggestions(config.value);
-    setSuggestions(result);
-    setLoadingSuggestions(false);
-  };
-
-  const applySuggestion = (val: string) => {
-    setConfig(prev => ({ ...prev, value: val }));
+  const handleColorChange = (key: 'fgColor' | 'bgColor', value: string) => {
+    setConfig(prev => ({ ...prev, [key]: value }));
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-12 md:py-20">
-      <header className="text-center mb-16">
-        <h1 className="text-5xl md:text-6xl font-extrabold mb-4 tracking-tight">
-          <span className="gradient-text">AI 스마트 QR</span> 생성기
+    <div className="max-w-5xl mx-auto px-6 py-12 md:py-24">
+      <header className="text-center mb-16 animate-in fade-in slide-in-from-top duration-700">
+        <h1 className="text-4xl md:text-5xl font-extrabold mb-4 tracking-tight">
+          <span className="gradient-text">Premium QR</span> Generator
         </h1>
-        <p className="text-gray-600 text-lg md:text-xl font-medium max-w-2xl mx-auto">
-          텍스트나 URL을 입력하면 즉시 QR 코드가 생성됩니다. 
-          AI를 활용해 더 나은 문구와 정보를 추천받아보세요.
+        <p className="text-gray-500 text-lg font-medium">
+          필요한 정보를 입력하고 나만의 스타일로 QR 코드를 디자인하세요.
         </p>
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
-        {/* Left Section: Inputs & Controls */}
-        <section className="glass rounded-3xl p-8 shadow-2xl space-y-8">
-          <div>
-            <label className="block text-sm font-bold text-gray-700 mb-2 ml-1 uppercase tracking-wider">
-              입력 내용 (URL 또는 텍스트)
-            </label>
-            <textarea
-              value={config.value}
-              onChange={handleInputChange}
-              placeholder="예: https://mywebsite.com 또는 마케팅 문구"
-              className="w-full h-32 px-4 py-3 rounded-2xl border-2 border-gray-200 focus:border-blue-500 focus:ring-0 transition-colors outline-none text-gray-800 placeholder-gray-400"
-            />
-            <div className="mt-4 flex justify-end">
-              <button 
-                onClick={requestSuggestions}
-                disabled={!config.value || loadingSuggestions}
-                className="text-sm font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1 disabled:opacity-50"
-              >
-                {loadingSuggestions ? (
-                  <span className="flex items-center gap-2">
-                    <svg className="animate-spin h-4 w-4 text-blue-600" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    AI가 분석 중...
-                  </span>
-                ) : (
-                  <>✨ AI에게 스마트 제안 받기</>
-                )}
-              </button>
-            </div>
-          </div>
-
-          <div className="border-t border-gray-100 pt-6">
-            <div className="flex gap-4 mb-6">
-              <button 
-                onClick={() => setActiveTab('design')}
-                className={`flex-1 py-2 rounded-xl font-bold transition-all ${activeTab === 'design' ? 'bg-white shadow-md text-gray-900 border border-gray-100' : 'text-gray-400 hover:text-gray-600'}`}
-              >
-                디자인 설정
-              </button>
-              <button 
-                onClick={() => setActiveTab('smart')}
-                className={`flex-1 py-2 rounded-xl font-bold transition-all ${activeTab === 'smart' ? 'bg-white shadow-md text-gray-900 border border-gray-100' : 'text-gray-400 hover:text-gray-600'}`}
-              >
-                AI 추천 문구
-              </button>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        {/* Left: Configuration Panel */}
+        <div className="lg:col-span-7 space-y-6">
+          <section className="glass rounded-3xl p-8 space-y-8 animate-in fade-in slide-in-from-left duration-700">
+            <div>
+              <label className="block text-sm font-bold text-gray-700 mb-3 uppercase tracking-widest">
+                QR 코드 내용
+              </label>
+              <textarea
+                value={config.value}
+                onChange={handleInputChange}
+                placeholder="URL이나 텍스트를 입력하세요..."
+                className="w-full h-36 px-5 py-4 rounded-2xl border-2 border-gray-100 focus:border-blue-500 focus:bg-white bg-gray-50/50 transition-all outline-none text-gray-800 text-lg resize-none shadow-sm"
+              />
             </div>
 
-            {activeTab === 'design' && (
-              <div className="grid grid-cols-2 gap-6 animate-in fade-in duration-500">
-                <div className="space-y-4">
-                  <div>
-                    <label className="text-xs font-bold text-gray-500 mb-1 block">전경 색상 (Foreground)</label>
-                    <div className="flex items-center gap-3">
-                      <input 
-                        type="color" 
-                        value={config.fgColor} 
-                        onChange={(e) => setConfig(prev => ({...prev, fgColor: e.target.value}))}
-                        className="h-10 w-10 rounded cursor-pointer border-none"
-                      />
-                      <span className="text-sm font-mono uppercase">{config.fgColor}</span>
-                    </div>
+            <div className="pt-4 border-t border-gray-100">
+              <h3 className="text-sm font-bold text-gray-700 mb-6 uppercase tracking-widest">커스텀 디자인</h3>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {/* Colors */}
+                <div className="space-y-5">
+                  <div className="flex items-center justify-between p-3 bg-white rounded-xl shadow-sm border border-gray-50">
+                    <span className="text-sm font-semibold text-gray-600">QR 색상</span>
+                    <input 
+                      type="color" 
+                      value={config.fgColor} 
+                      onChange={(e) => handleColorChange('fgColor', e.target.value)}
+                      className="h-8 w-12 rounded cursor-pointer border-none bg-transparent"
+                    />
                   </div>
-                  <div>
-                    <label className="text-xs font-bold text-gray-500 mb-1 block">배경 색상 (Background)</label>
-                    <div className="flex items-center gap-3">
-                      <input 
-                        type="color" 
-                        value={config.bgColor} 
-                        onChange={(e) => setConfig(prev => ({...prev, bgColor: e.target.value}))}
-                        className="h-10 w-10 rounded cursor-pointer border-none"
-                      />
-                      <span className="text-sm font-mono uppercase">{config.bgColor}</span>
-                    </div>
+                  <div className="flex items-center justify-between p-3 bg-white rounded-xl shadow-sm border border-gray-50">
+                    <span className="text-sm font-semibold text-gray-600">배경 색상</span>
+                    <input 
+                      type="color" 
+                      value={config.bgColor} 
+                      onChange={(e) => handleColorChange('bgColor', e.target.value)}
+                      className="h-8 w-12 rounded cursor-pointer border-none bg-transparent"
+                    />
                   </div>
                 </div>
-                <div className="space-y-4">
-                  <div>
-                    <label className="text-xs font-bold text-gray-500 mb-1 block">오류 복구 레벨</label>
-                    <select 
-                      value={config.level}
-                      onChange={(e) => setConfig(prev => ({...prev, level: e.target.value as any}))}
-                      className="w-full bg-white border border-gray-200 rounded-lg px-2 py-2 text-sm outline-none"
-                    >
-                      <option value="L">L (저화질 - 7%)</option>
-                      <option value="M">M (중간 - 15%)</option>
-                      <option value="Q">Q (높음 - 25%)</option>
-                      <option value="H">H (최고 - 30%)</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="text-xs font-bold text-gray-500 mb-1 block">사이즈 ({config.size}px)</label>
+
+                {/* Settings */}
+                <div className="space-y-5">
+                  <div className="space-y-2">
+                    <div className="flex justify-between">
+                      <label className="text-sm font-semibold text-gray-600">해상도</label>
+                      <span className="text-xs font-bold text-blue-600">{config.size}px</span>
+                    </div>
                     <input 
                       type="range" 
                       min="128" 
                       max="512" 
-                      step="16" 
+                      step="32" 
                       value={config.size} 
                       onChange={(e) => setConfig(prev => ({...prev, size: parseInt(e.target.value)}))}
                       className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
                     />
                   </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-semibold text-gray-600 block">오류 복구 수준</label>
+                    <div className="grid grid-cols-4 gap-2">
+                      {['L', 'M', 'Q', 'H'].map((lvl) => (
+                        <button
+                          key={lvl}
+                          onClick={() => setConfig(prev => ({...prev, level: lvl as any}))}
+                          className={`py-2 rounded-lg text-xs font-bold border transition-all ${
+                            config.level === lvl 
+                              ? 'bg-blue-600 text-white border-blue-600' 
+                              : 'bg-white text-gray-400 border-gray-100 hover:border-gray-300'
+                          }`}
+                        >
+                          {lvl}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
-            )}
+            </div>
+          </section>
+        </div>
 
-            {activeTab === 'smart' && (
-              <div className="space-y-4 animate-in slide-in-from-bottom duration-500">
-                {suggestions.length > 0 ? (
-                  suggestions.map((s, idx) => (
-                    <div key={idx} className="p-4 bg-white/50 border border-white rounded-2xl hover:bg-white hover:shadow-lg transition-all cursor-pointer group" onClick={() => applySuggestion(s.content)}>
-                      <div className="flex justify-between items-start mb-2">
-                        <h3 className="font-bold text-gray-800">{s.title}</h3>
-                        <span className="text-[10px] bg-blue-100 text-blue-600 px-2 py-0.5 rounded-full font-bold">Apply</span>
-                      </div>
-                      <p className="text-xs text-gray-500 mb-2 line-clamp-1">{s.content}</p>
-                      <p className="text-[11px] text-gray-400 italic">“{s.reason}”</p>
-                    </div>
-                  ))
-                ) : (
-                  <div className="text-center py-12 text-gray-400">
-                    <p className="text-sm italic">텍스트를 입력하고 상단의 'AI 제안 받기'를 눌러주세요.</p>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* Right Section: QR Preview */}
-        <section className="flex flex-col items-center justify-center lg:sticky lg:top-12">
+        {/* Right: Preview Panel */}
+        <div className="lg:col-span-5 flex flex-col items-center animate-in fade-in slide-in-from-right duration-700 delay-100">
           <QRPreview config={config} />
           
-          <div className="mt-12 text-center text-gray-400 text-sm">
-            <p>모든 데이터는 실시간으로 브라우저에서 생성됩니다.</p>
-            <p className="mt-1 flex items-center justify-center gap-1">
-              Powered by <span className="text-blue-500 font-bold">Gemini AI</span>
+          <div className="mt-12 p-6 bg-blue-50/50 rounded-2xl border border-blue-100/50 max-w-xs text-center">
+            <p className="text-blue-700 text-xs font-medium leading-relaxed">
+              💡 <strong>팁:</strong> 복잡한 정보를 담을 때는 오류 복구 수준을 'H'로 설정하는 것이 좋습니다.
             </p>
           </div>
-        </section>
+        </div>
       </div>
 
-      <footer className="mt-24 pt-8 border-t border-gray-200 text-center text-gray-500 text-sm">
-        <p>&copy; 2024 AI QR Generator Pro. All rights reserved.</p>
+      <footer className="mt-24 pt-8 border-t border-gray-100 text-center">
+        <p className="text-gray-400 text-sm font-medium">
+          &copy; 2024 Secure QR Tools. No external API data usage.
+        </p>
       </footer>
     </div>
   );
